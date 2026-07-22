@@ -1,0 +1,8 @@
+############################################################################
+# SPDX-License-Identifier: Apache-2.0
+############################################################################
+
+ifneq ($(CONFIG_IR_GPIO_TEST),)
+CONFIGURED_APPS += $(APPDIR)/vendor/allwinnertech/apps/ir_gpio_test
+CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/vendor/allwinnertech/apps/ir_gpio_test
+endif

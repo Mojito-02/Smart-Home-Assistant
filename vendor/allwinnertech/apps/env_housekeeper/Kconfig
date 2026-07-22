@@ -1,0 +1,65 @@
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config ENV_HOUSEKEEPER
+	bool "Gemini-S1 AI environment housekeeper tools"
+	default n
+	depends on UORB
+	---help---
+		Enable the Gemini-S1 environment housekeeper command-line tools.
+		The command reads SHTC3 temperature/humidity and LTR553
+		light/proximity data through uORB, controls the RGB LED through
+		/dev/leds0, and prints JSON results suitable for AI Agent tool
+		integration.
+
+if ENV_HOUSEKEEPER
+
+config ENV_HOUSEKEEPER_PROGNAME
+	string "Program name"
+	default "env_housekeeper"
+	---help---
+		This is the command name installed into NSH.
+
+config ENV_HOUSEKEEPER_PRIORITY
+	int "Task priority"
+	default 100
+
+config ENV_HOUSEKEEPER_STACKSIZE
+	int "Stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config ENV_HOUSEKEEPER_POLL_TIMEOUT
+	int "Sensor poll timeout in milliseconds"
+	default 2000
+
+config ENV_HOUSEKEEPER_DARK_LUX
+	int "Dark environment threshold in lux"
+	default 80
+
+config ENV_HOUSEKEEPER_NEAR_PROX_CM
+	int "Near proximity threshold in centimeters"
+	default 10
+
+config ENV_HOUSEKEEPER_WATCH_INTERVAL_MS
+	int "Auto light watch interval in milliseconds"
+	default 1000
+
+config ENV_HOUSEKEEPER_HOT_TEMP
+	int "Hot environment threshold in degrees Celsius"
+	default 30
+
+config ENV_HOUSEKEEPER_DRY_HUMIDITY
+	int "Dry environment threshold in percent"
+	default 35
+
+config ENV_HOUSEKEEPER_LED
+	bool "Enable RGB LED control"
+	default y
+	depends on DRIVERS_LEDC || WS2812
+	---help---
+		Allow env_housekeeper to drive the Gemini-S1 RGB LED through
+		/dev/leds0.
+
+endif

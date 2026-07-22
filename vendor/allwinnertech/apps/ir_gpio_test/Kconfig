@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+config IR_GPIO_TEST
+  bool "Gemini-S1 IR_TX PB0 GPIO diagnostic"
+  default n
+  ---help---
+    Standalone diagnostic that temporarily re-muxes PB0 (IR_TX) to a plain
+    GPIO output and blinks/drives it, so a phone camera can confirm whether
+    the infrared emitter LED physically lights. Restores PB0 to IR_TX on exit.
+    Diagnostic only; not part of the IR scene manager runtime path.
+
+if IR_GPIO_TEST
+
+config IR_GPIO_TEST_PROGNAME
+  string "Program name"
+  default "ir_gpio_test"
+
+config IR_GPIO_TEST_PRIORITY
+  int "Task priority"
+  default 100
+
+config IR_GPIO_TEST_STACKSIZE
+  int "Task stack size"
+  default DEFAULT_TASK_STACKSIZE
+
+endif

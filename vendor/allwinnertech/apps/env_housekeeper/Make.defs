@@ -1,0 +1,12 @@
+############################################################################
+# vendor/allwinnertech/apps/env_housekeeper/Make.defs
+#
+# Licensed under the Apache License, Version 2.0.
+#
+############################################################################
+
+ifneq ($(CONFIG_ENV_HOUSEKEEPER),)
+CONFIGURED_APPS += $(APPDIR)/vendor/allwinnertech/apps/env_housekeeper
+CFLAGS          += ${INCDIR_PREFIX}$(APPDIR)/system/uorb/
+CFLAGS          += ${INCDIR_PREFIX}$(APPDIR)/vendor/allwinnertech/apps/env_housekeeper
+endif

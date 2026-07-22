@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+if(CONFIG_IR_SCENE_MANAGER)
+  nuttx_add_application(
+    NAME ${CONFIG_IR_SCENE_MANAGER_PROGNAME}
+    PRIORITY ${CONFIG_IR_SCENE_MANAGER_PRIORITY}
+    STACKSIZE ${CONFIG_IR_SCENE_MANAGER_STACKSIZE}
+    SRCS ir_scene_manager.c)
+endif()

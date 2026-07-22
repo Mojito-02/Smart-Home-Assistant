@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+config IR_SCENE_MANAGER
+  bool "Gemini-S1 infrared scene manager"
+  default n
+  depends on !DISABLE_MQUEUE
+  depends on DRIVERS_CIR_RX
+  depends on DRIVERS_CIR_TX
+  ---help---
+    Start the resident raw infrared scene manager. It owns /dev/lirc0 and
+    provides double-capture learning, durable A/B scene storage, and a
+    bounded POSIX message-queue API for the UI and AI Agent.
+
+if IR_SCENE_MANAGER
+
+config IR_SCENE_MANAGER_PROGNAME
+  string "Program name"
+  default "ir_scene_manager"
+
+config IR_SCENE_MANAGER_PRIORITY
+  int "Task priority"
+  default 105
+
+config IR_SCENE_MANAGER_STACKSIZE
+  int "Task stack size"
+  default DEFAULT_TASK_STACKSIZE
+
+endif
