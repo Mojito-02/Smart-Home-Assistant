@@ -1,79 +1,90 @@
-# 赛题题目：基于openvela的新平台适配与AI Agent智能应用开发（社区赛题）
+# 知微智居 — 面向 AIoT 的多传感器感知与自主决策家居 Agent
 
-## 赛题说明； 
-操作系统移植是嵌⼊式开发的基本功，而将AI Agent（智能体）部署到资源受限的嵌入式设备上，代表了 AIoT 领域的前沿方向。本赛题将两者结合——参赛者首先将 openvela 移植到一款新的开发板，再在该平台上利用openvela内置的AI Agent框架开发具有实际应用价值的智能助手。 
-openvela是小米开源的嵌⼊式实时操作系统（基于Apache NuttX），已支持 ARM Cortex-M/A/R、 RISC-V、Xtensa 等多种处理器架构。openvela内置了完整的AI Agent框架，支持多种LLM后端（DeepSeek、Kimi、通义千问、GLM、MiMo、Claude、OpenAI 等）、ReAct自主推理循环、MCP协议、多通道接⼊（CLI/飞书/微信/MQTT/WebSocket/语音）、跨设备协作（OpenClaw Node）和 Markdown 可扩展Skills系统。 
-本赛题综合考察参赛者的OS移植能力、驱动开发能力和AI应用开发能力，鼓励参赛者通过丰富的硬件外设驱动为AI Agent赋予更多感知和控制物理世界的能力。 
-## 赛题要求； 
-本赛题分为两个阶段： 
-- 第一阶段：openvela平台适配（基础必做） 
-openvela基于NuttX内核，NuttX上游已支持数十款开发板的基础BSP。但openvela在NuttX之上构建了大量独有的上层框架（AI Agent、多媒体、蓝牙、uORB 消息总线等），这些框架在多数NuttX 开发板上从未被适配和验证。因此，本赛题的平台适配不是简单地搬运NuttX BSP，而是要在目标平台上打通openvela的上层能力栈。 
-参赛者可选择以下两条路径之一： 
-- 路径 A（全新平台移植，高分路径）：选择一款NuttX上游尚未支持的芯⽚/开发板，从零完成 BSP 开发。 
-- 路径 B（已有平台深度适配，可行路径）：选择一款NuttX已支持基础BSP的开发板，但必须完成openvela独有的框架适配，且必须新增NuttX上游不存在的外设驱动。仅搬运已有BSP不做新增工作的，视为未完成本阶段。 
-无论选择哪条路径，均须完成：
-1. 系统启动：openvela内核启动，串口控制台可用，NSH Shell 可交互，GPIO/定时器正常。 
-2. 网络连接：WiFi或以太网驱动可用，TCP/IP + TLS正常，设备能访问外网（AI Agent依赖网络调用LLM API）。 
-3. openvela独有组件适配（至少 2 项）：AI Agent框架、多媒体框架、LVGL图形框架、uORB消息总线、蓝牙框架等。 
-4. 新增外设驱动（至少1项 NuttX上游不存在的驱动）：如新型号传感器、新 LCD 控制器、新⾳频 Codec、摄像头模组等。 
-5. 通过openvela官方准入测试集：准入测试集将由赛题组统一发布，届时请关注赛题交流群通知。 
-6. BSP代码规范：包含Kconfig、defconfig、链接脚本，提供完整的移植指南文档。 
-- 第二阶段：AI Agent智能应用开发（进阶必做） 
-在第一阶段移植完成的新平台上，基于openvela AI Agent框架开发智能助手应用。 
-1. 在新平台上成功运行AI Agent框架，配置至少一个LLM后端并完成对话测试。 
-2. 开发至少2个自定义Skill（Markdown 格式），结合新平台的硬件能力。 
-3. 开发至少1个自定义Tool（C 语言），与新平台的硬件外设交互，注册到Agent工具系统。 
-4. 在新平台实际硬件上完整演示Agent接收指令→自主推理→调用硬件工具→返回结果的闭环，至少包含一次多步推理（调用2个以上工具协作完成任务）。
+> 基于 openvela 的新平台适配与 AI Agent 智能应用开发（第三届中国研究生操作系统
+> 开源创新大赛 · 应用创新赛道）
 
-场景示例（供参考，不限于此）： 
-- 智能手表健康助手：用户说"我今天运动量怎么样"，Agent调用get_steps获取步数、get_heartrate获取心率，综合分析后给出运动建议。参赛者需编写传感器驱动和health coach.md Skill。 
-- 语音点歌音箱：用户说"播放一首周杰伦的歌"，Agent通过 ASR 识别语音，调用music_search搜索、music_play播放、TTS回复。参赛者需适配麦克风和音频输出驱动。 
-- IoT家居管家：用户在飞书群发"帮我开灯开空调"，Agent通过飞书Bot通道接收，调用自定义MQTT 控制Tool联动家居设备。 
-- 摄像头视觉问答：用户说"看看桌上是什么"，Agent调用 camera_capture拍照、analyze_image发给Vision LLM分析。参赛者需适配摄像头V4L2驱动。 
+**知微智居**取意"见微知著"——从细微的环境传感信号中洞察需求，主动完成决策与
+控制。作品将 openvela 深度适配到 Allwinner R528（Gemini-S1）开发板，并在该平台
+上基于 openvela 内置 AI Agent 框架，开发了一个能"**感知环境 → 自主推理 →
+联动家电**"的智能家居管家：温湿度、光照、空气质量等多路传感器经 uORB 汇聚，用户
+通过语音或文字下达指令，Agent 调用自定义硬件工具完成灯光调节、空调红外控制等操作。
 
-鼓励完成的扩展任务（加分项）： 
-- 语音交互：接⼊ASR/TTS实现语音对话 
-- MCP Server：开发MCP协议工具服务端 
-- 多设备协作：利用OpenClaw Node协议实现跨设备工具互调 
-- LVGL聊天 UI：在LCD屏幕上开发聊天界面 
-- 向openvela社区提交PR并被合入
-## 评分细则： 
-- 第一阶段：平台适配（40 分）
-|  评分项 |  分值 | 评分标准 |
-| ------------ | ------------ | ------------ |
-| 系统启动与稳定性  | 10分 | 内核启动、NSH 可用、长时间运行不崩溃。路径A满分10分，路径B 上限5分  |
-| 网络连接  | 5分  | WiFi/以太网可用、TLS 正常、能调用LLM API  |
-| openvela 框架适配  |  10分 |  AI Agent/多媒体/LVGL/uORB/蓝牙等独有组件适配，至少完成2项 |
-|  新增外设驱动 | 10分  | NuttX 上游不存在的新驱动，至少 1项，按外设复杂度和对Agent的价值累计  |
-| BSP规范与文档  |  5分 |  代码结构、Kconfig、defconfig、移植指南完整性。路径A额外+5分全新平台奖励 |
-		
-- 第二阶段：AI Agent 应用（45 分）
-| 评分项  | 分值  | 评分标准  |
-| ------------ | ------------ | ------------ |
-|  Agent运行与基础对话 | 10分  |  Agent在新平台上启动正常、LLM 调用正确 |
-|  Skill与 Tool质量 | 15分  |  数量、创意、与硬件的结合度、实际实用性 |
-| 端到端场景演示  | 10分  |  多步推理、硬件工具联动、用户体验 |
-|  应用创新性 | 10分  | 场景选择的新颖性、解决实际问题的程度  |
+## 作品亮点
 
-- 综合评价（15 分）
-|  评分项 | 分值  |  评分标准 |
-| ------------ | ------------ | ------------ |
-| 代码与文档质量  | 5分  |  代码规范、注释、文档完整性 |
-| 扩展功能  | 5分  | 语音/视觉/UI/多设备/MCP 等加分项  |
-|  社区贡献 | 5分  |  向openvela提交BSP或 Skill/Tool的PR并被合⼊ |
-		
-总分100分。所有参赛代码必须以Apache License 2.0协议上传至 openvela开源社区，并通过官方准入测试集，否则不参与评审。 
-## 赛题联系人：
-闫老师 v-yanxingyu@xiaomi.com 
-## 参考资料： 
-- openvela 源码：https://github.com/open-vela （Gitee: https://gitee.com/open-vela ， GitCode: https://gitcode.com/open-vela） 
-- openvela 官网：https://openvela.com/ 
-- openvela 文档站：https://doc.openvela.com 
-- openvela 视频教学：https://www.bilibili.com/video/BV19PsAzCEuy 
-- NuttX移植指南：https://nuttx.apache.org/docs/latest/guides/porting.html 
-- 现有BSP参考：源码仓nuttx/boards/ 目录 
-- AI Agent文档：源码仓packages/ai_agent/docs/ 目录（含架构说明、工具列表、Skills 系统、CLI 命令参考、接⼊通道说明） 
-参赛资源支持： 
-- 开发环境：openvela提供QEMU goldfish模拟器，可用于前期开发和调试。最终演示需在参赛者自选的实际硬件上进行。 
-- LLM API Key：参赛者需自行申请LLM后端的API Key。 
-- 技术支持：openvela官方技术交流群，GitHub Issues。
+- **多传感器环境感知**：SHTC3 温湿度、LTR553 光照/接近、SGP30 空气质量（CO₂/TVOC）
+  经 uORB 消息总线统一汇聚与综合诊断。
+- **AI Agent 硬件联动**：27 个自定义 C 语言 Tool + 45 个 Markdown Skill，覆盖环境
+  诊断、RGB 灯控、空调红外场景收发等，注册进 openvela Agent 工具系统。
+- **红外空调控制**：原创红外场景管理服务，支持遥控信号学习、A/B 双份持久化与重放；
+  语音可按温度/模式（制冷、除湿、送风）匹配并发送对应场景。
+- **语音交互**：接入 ASR/TTS，支持"打开空调""设置为 22 度""根据环境帮我处理"等
+  中文语音指令，管家语音应答并播报实际执行的模式与温度。
+- **环境自适应决策**：一句"根据环境帮我处理"即可让 Agent 读取环境、调节灯光，并在
+  室温超过阈值时自动发送制冷场景——一次多工具协作的端到端闭环。
+- **LVGL 图形界面**：SPI 屏上显示环境仪表盘、时间与空调管理界面。
+
+## 平台与移植路径
+
+| 项目 | 规格 |
+|---|---|
+| 开发板 | Allwinner R528 / Gemini-S1 |
+| 主控 | ARM Cortex-A7 双核 @ 1.2GHz，128MB DDR3，256MB SPI NAND |
+| 无线 | Realtek RTL8733BS（SDIO WiFi + 蓝牙） |
+| 显示 | SPI LCD（ILI9341）+ 触摸 |
+
+移植采用**路径 B（已有平台深度适配）**：在 openvela vendor 层提供的 R528 芯片支持
+之上，完成 openvela 独有框架适配（AI Agent / LVGL / uORB / 蓝牙），并新增 NuttX
+上游不存在的外设驱动（SGP30 空气质量、红外收发场景链路等）。详见
+[移植指南](docs/移植指南_R528_Gemini-S1.md)。
+
+## 目录结构
+
+```
+packages/ai_agent/                     # openvela AI Agent 框架 + 本队自定义 Tool/Skill
+├── src/tools/                         # 自定义 C 语言硬件工具(空调、环境等)
+├── src/voice/                         # 语音 ASR/TTS 集成
+└── ...
+vendor/allwinnertech/
+├── apps/                              # 板级应用
+│   ├── ir_scene_manager/              # 【原创】红外场景管理服务
+│   ├── env_housekeeper/               # 【原创】环境管家核心
+│   ├── luncher_mini/                  # LVGL 主界面(环境仪表盘 + 空调管理)
+│   ├── led_rgb/ ltr553/ shtc3/ ...    # 传感器/外设应用
+│   └── ir_gpio_test/                  # 【原创】红外发射硬件诊断
+├── boards/r528/r528s3-gemini-s1/      # 板级 BSP(Kconfig/defconfig/链接脚本/启动)
+└── chips/r528/.../hal/source/         # 外设驱动
+    ├── sensor/sgp30/                  # 【新增】SGP30 空气质量 uORB 驱动
+    ├── cir_tx/ cir_rx/                # 红外发射/接收驱动
+    └── sensor/temperature、als/       # SHTC3、LTR553
+docs/                                  # 移植指南、赛题说明、代码原创说明
+```
+
+## 编译与烧录
+
+```bash
+# 在完整 openvela 源码树中，将本仓库内容按上述路径放置后配置构建
+./build.sh r528s3-gemini-s1:nsh_minidisplay
+
+# 产物经 USB Type-C 烧录到 SPI NAND
+# 串口 UART2(115200)可见启动日志与 NSH 提示符
+```
+
+> 注：本仓库为参赛作品源码集，需置于 openvela 完整源码树（含 nuttx 内核与 vendor
+> 芯片支持）对应目录下编译。LLM / 语音服务的 API Key 需自行申请并配置（密钥文件
+> `agent_config.h` 按约定不纳入版本库）。
+
+## 使用示例（语音 / 文字指令）
+
+| 指令 | 行为 |
+|---|---|
+| 打开空调 / 关闭空调 | 发送默认开机 / 关机红外场景，语音播报模式与温度 |
+| 空调设置为 22 度 | 匹配并发送已学习的 22 度制冷场景 |
+| 空调除湿 / 送风 | 发送对应模式场景 |
+| 根据环境帮我处理 | 读取环境 → 调节灯光 + 室温超阈值时自动制冷（多工具协作） |
+| 帮我看看当前环境 | 综合诊断并语音播报温湿度、光照、空气质量 |
+
+## 许可证
+
+本作品以 **Apache License 2.0** 开源，详见 [LICENSE](LICENSE)。第三方库引用与代码
+来源说明见 [代码原创说明](docs/代码原创说明.md)。
+
