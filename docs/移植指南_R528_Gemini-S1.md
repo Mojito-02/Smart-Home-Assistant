@@ -36,7 +36,9 @@ vendor/allwinnertech/
 │   ├── include/
 │   │   ├── board.h                   # 板级定义(LED/引脚)
 │   │   └── board_memorymap.h         # 内存布局
-│   ├── scripts/Make.defs             # 构建/链接接线
+│   ├── scripts/
+│   │   ├── Make.defs                 # 工具链/链接接线(ARCHSCRIPT)
+│   │   └── sdram.ld.S                # 链接脚本(SDRAM 布局)
 │   └── src/                          # 板级初始化源码
 │       ├── r528_boot.c               # 早期启动
 │       ├── r528_bringup.c            # 外设 bring-up
