@@ -120,6 +120,23 @@ CONFIG_ARCH_BOARD_CUSTOM_DIR="../vendor/allwinnertech/boards/r528/r528s3-gemini-
 系统可长时间运行 NSH、LVGL UI、AI Agent 与多传感器采集不崩溃。传感器驱动内置
 故障自恢复(如 SGP30 连续失败达阈值后自动 `SNIOC_RESET` 重初始化),提升长稳。
 
+## 9. 参考资料
+
+本移植工作参考的官方文档与规范：
+
+| 资源 | 地址 / 位置 |
+|---|---|
+| NuttX 移植指南 | https://nuttx.apache.org/docs/latest/guides/porting.html |
+| openvela 文档站 | https://doc.openvela.com |
+| openvela 源码 | https://github.com/open-vela （Gitee / GitCode 同步镜像） |
+| 现有 BSP 参考 | 源码仓 `nuttx/boards/` 目录 |
+| openvela AI Agent 文档 | 源码仓 `packages/ai_agent/docs/` |
+| Allwinner R528 开发资源 | https://www.aw-ol.com/ |
+
+本 BSP 的目录结构、Kconfig / defconfig 组织方式与链接脚本写法均遵循 NuttX 上游
+BSP 规范及 openvela vendor 层既有板级实现（`vendor/allwinnertech/boards/r528/`
+下其他板型）的约定。
+
 ## 附:红外收发链路验证
 
 红外收发已在实际硬件上完整打通:

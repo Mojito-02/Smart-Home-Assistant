@@ -104,6 +104,21 @@ docs/                                  # 移植指南、赛题说明、代码原
 | 根据环境帮我处理 | 读取环境 → 调节灯光 + 室温超阈值时自动制冷（多工具协作） |
 | 帮我看看当前环境 | 综合诊断并语音播报温湿度、光照、空气质量 |
 
+## 参考资料
+
+本作品基于 openvela 开发，移植与适配参考以下官方资源：
+
+| 资源 | 地址 |
+|---|---|
+| openvela 源码 | https://github.com/open-vela （Gitee: https://gitee.com/open-vela ，GitCode: https://gitcode.com/open-vela ） |
+| openvela 官网 | https://openvela.com/ |
+| openvela 文档站 | https://doc.openvela.com |
+| openvela AI Agent 文档 | 源码仓 `packages/ai_agent/docs/`（架构、工具列表、Skills、CLI、通道说明） |
+| NuttX 移植指南 | https://nuttx.apache.org/docs/latest/guides/porting.html |
+| 现有 BSP 参考 | 源码仓 `nuttx/boards/` 目录 |
+
+基线版本：openvela manifest `trunk-5.4`。
+
 ## 许可证
 
 本作品以 **Apache License 2.0** 开源，详见 [LICENSE](LICENSE)。第三方库引用与代码
