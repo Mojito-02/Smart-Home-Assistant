@@ -107,14 +107,16 @@ docs/                                  # 移植指南、赛题说明、代码原
 ## 社区贡献
 
 本作品在平台适配过程中开发的通用传感器驱动，已回馈给 openvela 上游社区，
-共提交 **2 个 PR**：
+共提交 **3 个 PR**：
 
 | PR | 标题 | 内容 |
 |---|---|---|
 | [#1](https://gitlink.org.cn/openvela/nuttx/pulls/1) | `drivers/sensors: add SGP30 uORB driver` | SGP30 空气质量传感器（CO₂eq / TVOC）uORB 驱动 |
 | [#2](https://gitlink.org.cn/openvela/nuttx/pulls/2) | `drivers/sensors: add LTR553 uORB driver` | LTR553 光照 + 接近传感器双通道 uORB 驱动 |
+| [#3](https://gitlink.org.cn/openvela/nuttx/pulls/3) | `drivers/sensors: add SHTC3 uORB driver` | SHTC3 温湿度传感器 uORB 驱动 |
 
-目标仓库均为 `openvela/nuttx` 的 `dev` 分支。
+目标仓库均为 `openvela/nuttx` 的 `dev` 分支。三个驱动合计新增约 2900 行原创代码，
+为 openvela 补齐了三款上游此前不支持（或缺少 uORB 接口）的常用环境传感器。
 
 ### PR #1 — SGP30 uORB 驱动
 
@@ -154,6 +156,29 @@ docs/                                  # 移植指南、赛题说明、代码原
 通道、`SENSOR_TYPE_PROXIMITY` 含近似距离），两通道共用一组 I2C 事务与一次唤醒。
 照度按数据手册的 CH0/CH1 比值分段公式换算。
 
+### PR #3 — SHTC3 uORB 驱动
+
+上游已支持多款 Sensirion 温湿度传感器（`sht21.c`、`sht3x.c`、`sht4x.c`），但
+**没有 SHTC3** —— 该型号使用不同的命令集，并采用 wake/sleep 低功耗模型：
+
+```
+ drivers/sensors/shtc3_uorb.c   | 新增 1224 行
+ include/nuttx/sensors/shtc3.h  | 新增
+ drivers/sensors/Kconfig        | +9
+ drivers/sensors/Make.defs      | +4
+ drivers/sensors/CMakeLists.txt | +4
+```
+
+发布 `SENSOR_TYPE_AMBIENT_TEMPERATURE` 与 `SENSOR_TYPE_RELATIVE_HUMIDITY` 两个
+topic。实现要点：
+
+- **电源管理**：SHTC3 默认处于睡眠态，每次测量前需唤醒。驱动跟踪睡眠状态并在
+  测量前后收发唤醒/睡眠命令，以降低空闲功耗。
+- **数据完整性**：每次 I2C 读取均按数据手册做 CRC-8 校验（多项式 0x31），校验
+  失败时上报错误而非发布脏数据。
+- **故障恢复**：测量失败时先尝试软复位再放弃，避免总线瞬时干扰导致传感器卡死。
+- **双通道独立**：温度与湿度各自持有工作队列项，两个 topic 可独立启用与调速。
+
 ### 共同的工程约束
 
 - **纯新增、零侵入**：对既有文件的改动全部是新增，未修改或删除任何既有函数，
@@ -162,9 +187,10 @@ docs/                                  # 移植指南、赛题说明、代码原
   `kthread`、`mutex`），可用于任意支持 I2C 的 NuttX 平台。
 - **代码规范**：经 `nuttx/tools/uncrustify.cfg` 官方配置格式化，`nxstyle` 检查
   **零报错**；提交均含 DCO `Signed-off-by` 签名。
-- **实机验证**：均在 Allwinner R528（Gemini-S1）开发板实测通过。SGP30 验证了
-  1 Hz 发布节奏与 warm-up → valid 状态转换；LTR553 验证了手部靠近时接近读数
-  随距离变化、遮挡时照度读数下降。
+- **实机验证**：三个驱动均在 Allwinner R528（Gemini-S1）开发板实测通过。SGP30
+  验证了 1 Hz 发布节奏与 warm-up → valid 状态转换；LTR553 验证了手部靠近时接近
+  读数随距离变化、遮挡时照度读数下降；SHTC3 验证了温湿度读数在数据手册量程内
+  正常发布。
 
 ## 参考资料
 
