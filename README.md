@@ -106,49 +106,65 @@ docs/                                  # 移植指南、赛题说明、代码原
 
 ## 社区贡献
 
-本作品在开发过程中，将平台适配中新增的通用驱动能力回馈给 openvela 上游社区。
+本作品在平台适配过程中开发的通用传感器驱动，已回馈给 openvela 上游社区，
+共提交 **2 个 PR**：
 
-### 已提交 PR
+| PR | 标题 | 内容 |
+|---|---|---|
+| [#1](https://gitlink.org.cn/openvela/nuttx/pulls/1) | `drivers/sensors: add SGP30 uORB driver` | SGP30 空气质量传感器（CO₂eq / TVOC）uORB 驱动 |
+| [#2](https://gitlink.org.cn/openvela/nuttx/pulls/2) | `drivers/sensors: add LTR553 uORB driver` | LTR553 光照 + 接近传感器双通道 uORB 驱动 |
 
-| 项目 | 内容 |
-|---|---|
-| PR 链接 | https://gitlink.org.cn/openvela/nuttx/pulls/1 |
-| 标题 | `drivers/sensors: add SGP30 uORB driver` |
-| 目标仓库 | `openvela/nuttx`（`dev` 分支） |
-| 类型 | 新增外设驱动（Sensirion SGP30 空气质量传感器 uORB 驱动） |
+目标仓库均为 `openvela/nuttx` 的 `dev` 分支。
 
-### 贡献内容
+### PR #1 — SGP30 uORB 驱动
 
-openvela / NuttX 上游已有 SGP30 的**字符设备**驱动（`sgp30.c`），但缺少接入
-**uORB 传感器框架**的实现。本 PR 补齐这一能力：
+上游已有 SGP30 的**字符设备**驱动（`sgp30.c`），但缺少接入 **uORB 传感器框架**
+的实现。本 PR 补齐这一能力：
 
 ```
  drivers/sensors/sgp30_uorb.c   | 新增 617 行
  drivers/sensors/sgp30.c        | +50   （新增 sgp30_measure_for_service）
  include/nuttx/sensors/sgp30.h  | +52   （质量枚举、快照结构、函数声明）
- drivers/sensors/Kconfig        | +19   （SENSORS_SGP30_UORB 等配置项）
+ drivers/sensors/Kconfig        | +19
  drivers/sensors/Make.defs      | +4
  drivers/sensors/CMakeLists.txt | +6/-1
 ```
 
-### 设计考虑
+**为何需要 uORB 版**：SGP30 依赖持续 1 Hz 采样维持其内部基线补偿算法，而字符
+设备接口仅在 `read()` 时测量，无法保证采样节奏。uORB 版以独立内核线程按固定
+周期采样并发布 `SENSOR_TYPE_CO2` / `SENSOR_TYPE_TVOC` 两个 topic。
 
-- **为何需要 uORB 版**：SGP30 依赖持续 1 Hz 采样维持其内部基线补偿算法，而字符
-  设备接口仅在 `read()` 时测量，无法保证采样节奏。uORB 版以独立内核线程按固定
-  周期采样并发布 `SENSOR_TYPE_CO2` / `SENSOR_TYPE_TVOC` 两个 topic。
-- **对现有用户零影响**：两种接口由 `CONFIG_SENSORS_SGP30_UORB` 二选一编译，
-  沿用上游 BMP180 驱动（`bmp180.c` / `bmp180_uorb.c`）既有惯例；对现有文件的
-  改动全部是**纯新增**，未修改或删除任何既有函数。
+两种接口由 `CONFIG_SENSORS_SGP30_UORB` 二选一编译，沿用上游 BMP180 驱动
+（`bmp180.c` / `bmp180_uorb.c`）的既有惯例。
+
+### PR #2 — LTR553 uORB 驱动
+
+上游支持同厂的 LTR308 环境光传感器（`ltr308_uorb.c`），但**完全没有 LTR553**
+支持。LTR553 在单一封装内集成环境光与红外接近两个通道，本 PR 为其提供驱动：
+
+```
+ drivers/sensors/ltr553_uorb.c   | 新增 1027 行
+ include/nuttx/sensors/ltr553.h  | 新增
+ drivers/sensors/Kconfig         | +26
+ drivers/sensors/Make.defs       | +4
+ drivers/sensors/CMakeLists.txt  | +4
+```
+
+单个内核线程轮询设备并发布两个 topic（`SENSOR_TYPE_LIGHT` 含 lux 与原始红外
+通道、`SENSOR_TYPE_PROXIMITY` 含近似距离），两通道共用一组 I2C 事务与一次唤醒。
+照度按数据手册的 CH0/CH1 比值分段公式换算。
+
+### 共同的工程约束
+
+- **纯新增、零侵入**：对既有文件的改动全部是新增，未修改或删除任何既有函数，
+  现有用户不受影响。
 - **无平台耦合**：仅依赖 NuttX 标准接口（`i2c_master`、`sensors/sensor.h`、
   `kthread`、`mutex`），可用于任意支持 I2C 的 NuttX 平台。
 - **代码规范**：经 `nuttx/tools/uncrustify.cfg` 官方配置格式化，`nxstyle` 检查
-  零报错；提交含 DCO `Signed-off-by` 签名。
-
-### 验证
-
-在 Allwinner R528（Gemini-S1）实机 + SGP30（I2C 地址 0x58）上验证：两个 uORB
-topic 按预期 1 Hz 发布，数值符合数据手册范围，冷启动可观察到
-warm-up → valid 的状态转换。
+  **零报错**；提交均含 DCO `Signed-off-by` 签名。
+- **实机验证**：均在 Allwinner R528（Gemini-S1）开发板实测通过。SGP30 验证了
+  1 Hz 发布节奏与 warm-up → valid 状态转换；LTR553 验证了手部靠近时接近读数
+  随距离变化、遮挡时照度读数下降。
 
 ## 参考资料
 
