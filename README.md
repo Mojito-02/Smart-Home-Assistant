@@ -60,7 +60,7 @@ AI Agent 框架，构建“**可靠感知 → 自主决策 → 联动家电 → 
 ## 目录结构
 
 ```
-packages/ai_agent/                     # openvela AI Agent 框架 + 本队自定义 Tool/Skill
+packages/ai_agent/                     # openvela AI Agent 框架 + 本项目自定义 Tool/Skill
 ├── src/tools/                         # 自定义 C 语言硬件工具(空调、环境等)
 ├── src/voice/                         # 语音 ASR/TTS 集成
 └── ...
@@ -134,7 +134,7 @@ node render.js > /dev/null # 无浏览器真实渲染验证
 
 ## 社区贡献
 
-本作品在平台适配过程中开发的通用传感器驱动，已回馈给 openvela 上游社区，
+本项目在平台适配过程中开发的通用传感器驱动，已回馈给 openvela 上游社区，
 共提交 **3 个 PR**：
 
 | PR | 标题 | 内容 |
@@ -222,7 +222,7 @@ topic。实现要点：
 
 ## 参考资料
 
-本作品基于 openvela 开发，移植与适配参考以下官方资源：
+本项目基于 openvela 开发，移植与适配参考以下官方资源：
 
 | 资源 | 地址 |
 |---|---|
@@ -237,6 +237,6 @@ topic。实现要点：
 
 ## 许可证
 
-本作品以 **Apache License 2.0** 开源，详见 [LICENSE](LICENSE)。第三方库引用与代码
+本项目以 **Apache License 2.0** 开源，详见 [LICENSE](LICENSE)。第三方库引用与代码
 来源说明见 [代码原创说明](docs/代码原创说明.md)。
 

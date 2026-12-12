@@ -81,7 +81,7 @@ CONFIG_ARCH_BOARD_CUSTOM_DIR="../vendor/allwinnertech/boards/r528/r528s3-gemini-
 - 联通验证:`vendor/allwinnertech/apps/wifi_test` 可测试 SDIO WiFi 连接;
   AI Agent 成功调用云端 LLM 即证明 TCP/IP + TLS + 外网访问链路完整。
 
-## 5. openvela 独有框架适配(≥2 项,实际完成多项)
+## 5. openvela 独有框架适配
 
 | 框架 | 配置项 | 适配情况 |
 |---|---|---|
