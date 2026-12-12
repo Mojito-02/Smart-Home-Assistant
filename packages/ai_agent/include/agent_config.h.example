@@ -1,0 +1,420 @@
+/*
+ * Copyright (C) 2026 Xiaomi Corporation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * agent_config.h.example — 编译期配置模板
+ *
+ * ⚠️ 这是脱敏模板，不是原始文件。用法：
+ *
+ *     cp packages/ai_agent/include/agent_config.h.example \
+ *        packages/ai_agent/include/agent_config.h
+ *
+ * 然后把下面 "一、密钥" 一节的空字符串填成你自己的凭据。
+ * 真实的 agent_config.h 已被 .gitignore 排除，不要提交它。
+ *
+ * 设计约定：
+ *   1. 密钥默认留空（""）。留空时代码会回退到运行时配置
+ *      /data/ai_agent/config/config.json（由 set_llm / set_volc_key 等
+ *      CLI 命令写入）。因此**空模板即可编译、可运行**，只是首次使用
+ *      需要用 CLI 配置，或在此处硬编码。
+ *   2. 所有路径类宏都是字符串字面量，且必须保持首尾斜杠约定：
+ *      *_DIR 不带尾斜杠，AGENT_SKILLS_DIR 带尾斜杠（代码用 "%s%s.md" 拼接）。
+ *   3. 数值类宏的取值依据源码注释、Kconfig 默认值与 docs/ 中的说明反推，
+ *      见各条注释。与原工程可能存在差异，按需调整。
+ */
+
+#ifndef __PACKAGES_AI_AGENT_INCLUDE_AGENT_CONFIG_H
+#define __PACKAGES_AI_AGENT_INCLUDE_AGENT_CONFIG_H
+
+#include <nuttx/config.h>
+
+/* ========================================================================
+ * 一、密钥与凭据
+ *
+ * 留空 → 走运行时 config.json；填写 → 硬编码进固件（不推荐，固件可被读出）。
+ * ======================================================================== */
+
+#define AGENT_SECRET_API_KEY            ""  /* LLM API Key              */
+#define AGENT_SECRET_MODEL              ""  /* LLM 模型名覆盖           */
+#define AGENT_SECRET_PROXY_HOST         ""  /* HTTP 代理主机            */
+#define AGENT_SECRET_PROXY_PORT         ""  /* HTTP 代理端口（字符串）  */
+
+#define AGENT_SECRET_FEISHU_APP_ID      ""  /* 飞书应用 App ID          */
+#define AGENT_SECRET_FEISHU_APP_SECRET  ""  /* 飞书应用 App Secret      */
+
+#define AGENT_SECRET_SERP_KEY           ""  /* SerpAPI Key              */
+#define AGENT_SECRET_EXA_KEY            ""  /* Exa 搜索 Key             */
+#define AGENT_SECRET_TAVILY_KEY         ""  /* Tavily 搜索 Key          */
+#define AGENT_SECRET_NEWS_KEY           ""  /* 新闻搜索 Key             */
+
+/* ========================================================================
+ * 二、路径
+ *
+ * AGENT_DATA_DIR 优先取 Kconfig 的 EXAMPLES_AI_AGENT_VELA_DATA_DIR
+ * （Kconfig 默认 "/data/ai_agent"，端到端演示记录中的实际路径也是它）。
+ *
+ * 注意：packages/ai_agent/agent_skills/ 下的 skill 文档里写的仍是 /data/agent/...，
+ * 与 Kconfig 默认值不一致；若沿用 Kconfig 默认值，那些 skill 文档中的
+ * 示例路径需要相应调整。
+ * ======================================================================== */
+
+#ifdef CONFIG_EXAMPLES_AI_AGENT_VELA_DATA_DIR
+#  define AGENT_DATA_DIR      CONFIG_EXAMPLES_AI_AGENT_VELA_DATA_DIR
+#else
+#  define AGENT_DATA_DIR      "/data/ai_agent"
+#endif
+
+#define AGENT_CONFIG_DIR        AGENT_DATA_DIR "/config"
+#define AGENT_MEMORY_DIR        AGENT_DATA_DIR "/memory"
+#define AGENT_SESSION_DIR       AGENT_DATA_DIR "/session"
+#define AGENT_SKILLS_DIR        AGENT_DATA_DIR "/skills/"  /* 尾斜杠必需 */
+
+#define AGENT_CONFIG_FILE       AGENT_CONFIG_DIR "/config.json"
+#define AGENT_SOUL_FILE         AGENT_CONFIG_DIR "/SOUL.md"
+#define AGENT_USER_FILE         AGENT_CONFIG_DIR "/USER.md"
+#define AGENT_HEARTBEAT_FILE    AGENT_CONFIG_DIR "/HEARTBEAT.md"
+#define AGENT_MEMORY_FILE       AGENT_MEMORY_DIR "/MEMORY.md"
+#define AGENT_CRON_FILE         AGENT_CONFIG_DIR "/cron.json"
+#define AGENT_SKILL_SYNC_VERSION_FILE  AGENT_CONFIG_DIR "/skill_versions.json"
+
+#define AGENT_CAPTURE_PATH      AGENT_DATA_DIR "/capture.jpg"  /* 拍照落盘位置 */
+
+/* ========================================================================
+ * 三、运行时配置键名（config.json 的 JSON key）
+ *
+ * 这些字符串必须与 CLI 命令写入的键名一致，否则 config_show 与各模块
+ * 读到的不是同一份配置。此处按 set_llm / set_feishu_app / set_volc_key /
+ * set_mqtt / set_gateway / set_proxy / set_tavily_key 等命令的语义命名。
+ * ======================================================================== */
+
+/* LLM */
+#define AGENT_CFG_KEY_API_KEY           "api_key"
+#define AGENT_CFG_KEY_MODEL             "model"
+#define AGENT_CFG_KEY_LLM_HOST          "llm_host"
+#define AGENT_CFG_KEY_LLM_PATH          "llm_path"
+
+/* Vision（留空则回退主 LLM） */
+#define AGENT_CFG_KEY_VISION_MODEL      "vision_model"
+#define AGENT_CFG_KEY_VISION_HOST       "vision_host"
+#define AGENT_CFG_KEY_VISION_API_KEY    "vision_api_key"
+
+/* 网络代理 */
+#define AGENT_CFG_KEY_PROXY_HOST        "proxy_host"
+#define AGENT_CFG_KEY_PROXY_PORT        "proxy_port"
+
+/* 联网搜索 */
+#define AGENT_CFG_KEY_SERP_KEY          "serp_key"
+#define AGENT_CFG_KEY_EXA_KEY           "exa_key"
+#define AGENT_CFG_KEY_TAVILY_KEY        "tavily_key"
+#define AGENT_CFG_KEY_NEWS_KEY          "news_key"
+
+/* 飞书 */
+#define AGENT_CFG_KEY_FEISHU_APP_ID     "feishu_app_id"
+#define AGENT_CFG_KEY_FEISHU_APP_SECRET "feishu_app_secret"
+#define AGENT_CFG_KEY_FEISHU_USER_TOKEN "feishu_user_token"
+
+/* OpenClaw Gateway（多设备 Node） */
+#define AGENT_CFG_KEY_GATEWAY_HOST      "gateway_host"
+#define AGENT_CFG_KEY_GATEWAY_PORT      "gateway_port"
+#define AGENT_CFG_KEY_GATEWAY_TOKEN     "gateway_token"
+
+/* MQTT */
+#define AGENT_CFG_KEY_MQTT_BROKER       "mqtt_broker"
+#define AGENT_CFG_KEY_MQTT_CLIENT_ID    "mqtt_client_id"
+#define AGENT_CFG_KEY_MQTT_USERNAME     "mqtt_username"
+#define AGENT_CFG_KEY_MQTT_PASSWORD     "mqtt_password"
+#define AGENT_CFG_KEY_MQTT_TOPIC_IN     "mqtt_topic_in"
+#define AGENT_CFG_KEY_MQTT_TOPIC_OUT    "mqtt_topic_out"
+
+/* 火山引擎语音 */
+#define AGENT_CFG_KEY_VOLC_API_KEY      "volc_api_key"   /* TTS App Key   */
+#define AGENT_CFG_KEY_VOLC_APPKEY       "volc_appkey"    /* ASR AppID     */
+#define AGENT_CFG_KEY_VOLC_TOKEN        "volc_token"     /* ASR Token     */
+#define AGENT_CFG_KEY_VOLC_CLUSTER      "volc_cluster"   /* TTS cluster   */
+#define AGENT_CFG_KEY_VOLC_ASR_CLUSTER  "volc_asr_cluster"
+#define AGENT_CFG_KEY_VOLC_SPEAKER      "volc_speaker"   /* 音色          */
+
+/* Wi-Fi */
+#define AGENT_CFG_KEY_WIFI_SSID         "wifi_ssid"
+#define AGENT_CFG_KEY_WIFI_PASS         "wifi_pass"
+
+/* 小智（XiaoZhi）通道 */
+#define AGENT_CFG_KEY_XIAOZHI_ENDPOINT  "xiaozhi_endpoint"
+#define AGENT_CFG_KEY_XIAOZHI_CLIENT_ID "xiaozhi_client_id"
+#define AGENT_CFG_KEY_XIAOZHI_DEVICE_ID "xiaozhi_device_id"
+
+/* ========================================================================
+ * 四、通道标识
+ *
+ * message_bus 中 msg.channel 的取值。agent_main.c 另有两处硬编码
+ * 字面量 "cli" 与 "xiaozhi"，不在此定义，避免重复。
+ * ======================================================================== */
+
+#define AGENT_CHAN_FEISHU       "feishu"
+#define AGENT_CHAN_WEIXIN       "weixin"
+#define AGENT_CHAN_MQTT         "mqtt"
+#define AGENT_CHAN_VOICE        "voice"
+#define AGENT_CHAN_LVGL_UI      "lvgl_ui"
+#define AGENT_CHAN_WEBSOCKET    "websocket"
+#define AGENT_CHAN_SYSTEM       "system"
+
+/* ========================================================================
+ * 五、设备标识
+ * ======================================================================== */
+
+#ifdef CONFIG_EXAMPLES_AI_AGENT_VELA_NODE_ID
+#  define AGENT_NODE_ID           CONFIG_EXAMPLES_AI_AGENT_VELA_NODE_ID
+#else
+#  define AGENT_NODE_ID           "watch-01"
+#endif
+
+#ifdef CONFIG_EXAMPLES_AI_AGENT_VELA_NODE_DISPLAY_NAME
+#  define AGENT_NODE_DISPLAY_NAME CONFIG_EXAMPLES_AI_AGENT_VELA_NODE_DISPLAY_NAME
+#else
+#  define AGENT_NODE_DISPLAY_NAME "Smart Watch"
+#endif
+
+#define AGENT_BUILD_VERSION     "1.0.0"
+
+/* 时区：POSIX 形式，CST-8 = 东八区。context_builder.c 的注释说明
+ * romfs 可能没有 "Asia/Shanghai" zoneinfo 文件，故用 POSIX 串更稳。 */
+#define AGENT_TIMEZONE          "CST-8"
+
+/* ========================================================================
+ * 六、Agent 主循环
+ * ======================================================================== */
+
+#define AGENT_AI_AGENT_STACK            (32 * 1024)
+#ifdef CONFIG_EXAMPLES_AI_AGENT_VELA_PRIORITY
+#  define AGENT_AI_AGENT_PRIO           CONFIG_EXAMPLES_AI_AGENT_VELA_PRIORITY
+#else
+#  define AGENT_AI_AGENT_PRIO           100
+#endif
+#define AGENT_AI_AGENT_MAX_HISTORY      20   /* 上下文保留的历史消息条数 */
+#define AGENT_AI_AGENT_MAX_TOOL_ITER    8    /* 单轮对话最多工具迭代次数 */
+
+#define AGENT_CONTEXT_BUF_SIZE          (16 * 1024)  /* 系统提示词缓冲   */
+#define AGENT_MAX_TOOL_CALLS            8            /* 单次响应工具调用上限 */
+
+#define AGENT_SESSION_MAX_MSGS          50   /* 单会话持久化消息上限 */
+
+#define AGENT_OUTBOUND_STACK            (8 * 1024)
+#define AGENT_OUTBOUND_PRIO             95
+
+/* ========================================================================
+ * 七、消息总线
+ * ======================================================================== */
+
+#define AGENT_BUS_QUEUE_LEN             16
+#define AGENT_BUS_PUSH_TIMEOUT_MS       1000
+
+/* ========================================================================
+ * 八、LLM
+ *
+ * 默认后端取 cmd_llm.c 的 deepseek 预设，二者需保持一致。
+ * ======================================================================== */
+
+#define AGENT_LLM_API_HOST              "api.deepseek.com"
+#define AGENT_LLM_API_PATH              "/chat/completions"
+#define AGENT_LLM_DEFAULT_MODEL         "deepseek-v4-flash"
+#define AGENT_LLM_OPENROUTER_HOST       "openrouter.ai"
+
+#define AGENT_LLM_MAX_TOKENS            1024
+#define AGENT_LLM_MAX_TOKENS_OPENAI     2048  /* OpenAI 兼容后端用 max_completion_tokens */
+
+#define AGENT_LLM_TIMEOUT_SEC           60    /* 整体请求超时（也用于延迟告警阈值） */
+#define AGENT_LLM_SOCKET_TIMEOUT_SEC    30    /* 单次 socket 收发超时 */
+#define AGENT_LLM_MAX_RETRIES           3
+#define AGENT_LLM_RETRY_BASE_SEC        2     /* 指数退避基数：2,4,8… */
+
+/* 流式响应缓冲：docs/architecture.md 记为「1KB 起步按需扩展到 64KB」，
+ * 但 agent_loop.c 以 8KB 为安全下限，故初值取 8KB、上限 64KB。 */
+#define AGENT_LLM_STREAM_BUF_SIZE       (8 * 1024)
+#define AGENT_LLM_MAX_RESP_SIZE         (64 * 1024)
+
+/* ========================================================================
+ * 九、Vision
+ * ======================================================================== */
+
+#define AGENT_VISION_MAX_TOKENS         1024
+#define AGENT_VISION_MAX_IMAGE_SIZE     (4 * 1024 * 1024)  /* 原图上限 4MB   */
+#define AGENT_VISION_MAX_B64_SIZE       (6 * 1024 * 1024)  /* Base64 后上限  */
+#define AGENT_VISION_DEFAULT_PROMPT     "请简要描述这张图片的内容。"
+
+/* ========================================================================
+ * 十、工具守卫
+ *
+ * 依据 docs/architecture.md：单次工具调用上限 32KB；敏感工具 60s 窗口
+ * 内最多 10 次。
+ * ======================================================================== */
+
+#define AGENT_TOOL_MAX_INPUT_LEN            (32 * 1024)
+#define AGENT_TOOL_RATE_LIMIT_MAX_CALLS     10
+#define AGENT_TOOL_RATE_LIMIT_WINDOW_SEC    60
+#define AGENT_TOOL_NAME_REPEAT_MAX          3   /* 同名工具连续重复上限 */
+
+/* ========================================================================
+ * 十一、Shell 安全策略
+ *
+ * 三级枚举 + 当前档位。档位默认取 Kconfig 的 choice（默认 Allowlist）。
+ * ======================================================================== */
+
+#define AGENT_SHELL_SECURITY_DENY       0
+#define AGENT_SHELL_SECURITY_ALLOWLIST  1
+#define AGENT_SHELL_SECURITY_FULL       2
+
+#if defined(CONFIG_EXAMPLES_AI_AGENT_VELA_SHELL_FULL)
+#  define AGENT_SHELL_SECURITY          AGENT_SHELL_SECURITY_FULL
+#elif defined(CONFIG_EXAMPLES_AI_AGENT_VELA_SHELL_DENY)
+#  define AGENT_SHELL_SECURITY          AGENT_SHELL_SECURITY_DENY
+#else
+#  define AGENT_SHELL_SECURITY          AGENT_SHELL_SECURITY_ALLOWLIST
+#endif
+
+/* ========================================================================
+ * 十二、CLI / WebSocket 服务
+ * ======================================================================== */
+
+#define AGENT_CLI_STACK                 (16 * 1024)
+#define AGENT_CLI_PRIO                  100
+
+#define AGENT_WS_PORT                   8765
+#define AGENT_WS_MAX_CLIENTS            4
+#define AGENT_WS_CLIENT_STACK           (8 * 1024)
+
+/* ========================================================================
+ * 十三、定时任务与心跳
+ * ======================================================================== */
+
+#define AGENT_CRON_STACK                (8 * 1024)
+#define AGENT_CRON_PRIO                 90
+#define AGENT_CRON_MAX_JOBS             8
+#define AGENT_CRON_ID_LEN               9     /* 8 位十六进制 + '\0' */
+#define AGENT_CRON_FILE_MAX_SIZE        (8 * 1024)
+#define AGENT_CRON_CHECK_INTERVAL_MS    30000
+
+#define AGENT_HEARTBEAT_INTERVAL_MS     (30 * 60 * 1000)  /* 30 分钟 */
+
+/* ========================================================================
+ * 十四、飞书通道
+ *
+ * Kconfig 注释给出 ~108KB RAM（20KB 线程 + 64KB 帧缓冲 + 20KB TLS）。
+ * ======================================================================== */
+
+#define AGENT_FEISHU_POLL_STACK         (20 * 1024)
+#define AGENT_FEISHU_POLL_PRIO          90
+#define AGENT_FEISHU_MAX_MSG_LEN        4000  /* 单条消息分片长度 */
+
+/* ========================================================================
+ * 十五、微信通道（Kconfig：~45KB，12KB 线程 + 32KB 响应缓冲）
+ * ======================================================================== */
+
+#define AGENT_WEIXIN_STACK              (12 * 1024)
+
+/* ========================================================================
+ * 十六、MQTT 通道（Kconfig：~15KB，12KB 线程 + 2KB 缓冲）
+ * ======================================================================== */
+
+#define AGENT_MQTT_STACK                (12 * 1024)
+#define AGENT_MQTT_PRIO                 90
+#define AGENT_MQTT_BUF_SIZE             2048
+#define AGENT_MQTT_KEEPALIVE            60
+#define AGENT_MQTT_DEFAULT_PORT         1883
+#define AGENT_MQTT_SYNC_INTERVAL_MS     1000
+#define AGENT_MQTT_TOPIC_IN_DEFAULT     "agent/in"
+#define AGENT_MQTT_TOPIC_OUT_DEFAULT    "agent/out"
+
+/* ========================================================================
+ * 十七、语音
+ *
+ * 采样参数取 16kHz / 单声道 / 16bit，与 xiaozhi_opus.c 的
+ * opus_encoder_create(16000, 1, ...) 一致。
+ * PCM 缓冲 128KB：voice_channel.c 注释明确「batch fallback 才懒分配，
+ * happy path 省 128KB」。
+ * ======================================================================== */
+
+#define AGENT_VOICE_SAMPLE_RATE         16000
+#define AGENT_VOICE_CHANNELS            1
+#define AGENT_VOICE_BITS                16
+#define AGENT_VOICE_PCM_BUF_SIZE        (128 * 1024)
+#define AGENT_VOICE_RESP_BUF_SIZE       (64 * 1024)
+#define AGENT_VOICE_STACK               (24 * 1024)
+#define AGENT_VOICE_PRIO                90
+
+/* ASR 分片：100ms @ 16kHz/16bit = 3200 字节 */
+#define AGENT_ASR_CHUNK_SIZE            3200
+
+/* TTS 流式合成采样率，需与播放侧一致 */
+#define AGENT_TTS_WS_SAMPLE_RATE        16000
+
+/* 火山引擎默认音色 / 集群，取自 docs/快速上手.md 的实际配置示例 */
+#define AGENT_VOICE_DEFAULT_SPEAKER     "zh_female_cancan_mars_bigtts"
+#define AGENT_VOICE_DEFAULT_CLUSTER     "volcengine_streaming_common"
+
+/* 豆包（火山）ASR / TTS 端点 */
+#define AGENT_DOUBAO_ASR_HOST           "openspeech.bytedance.com"
+#define AGENT_DOUBAO_ASR_PORT           443
+#define AGENT_DOUBAO_ASR_WS_PATH        "/api/v2/asr"
+#define AGENT_DOUBAO_ASR_CLUSTER        "volcengine_streaming_common"
+
+#define AGENT_DOUBAO_TTS_HOST           "openspeech.bytedance.com"
+#define AGENT_DOUBAO_TTS_PORT           443
+#define AGENT_DOUBAO_TTS_V3_PATH        "/api/v3/tts/unidirectional"
+#define AGENT_DOUBAO_TTS_RESOURCE       "seed-tts-1.0"
+
+/* 音频设备节点，取自 docs/superpowers/specs/ 的 Gemini-S1 驻留服务设计 */
+#define AGENT_AUDIO_CAPTURE_DEV         "/dev/audio/pcm0c"
+#define AGENT_AUDIO_PLAYBACK_DEV        "/dev/audio/pcm0p"
+
+/* ========================================================================
+ * 十八、Skill 同步（飞书多维表格）
+ *
+ * 直接映射 Kconfig，默认关闭。
+ * ======================================================================== */
+
+#if defined(CONFIG_AI_AGENT_SKILL_SYNC)
+#  define AGENT_SKILL_SYNC_ENABLED      1
+#else
+#  define AGENT_SKILL_SYNC_ENABLED      0
+#endif
+
+#ifdef CONFIG_AI_AGENT_SKILL_SYNC_APP_TOKEN
+#  define AGENT_SKILL_SYNC_APP_TOKEN    CONFIG_AI_AGENT_SKILL_SYNC_APP_TOKEN
+#else
+#  define AGENT_SKILL_SYNC_APP_TOKEN    ""
+#endif
+
+#ifdef CONFIG_AI_AGENT_SKILL_SYNC_TABLE_ID
+#  define AGENT_SKILL_SYNC_TABLE_ID     CONFIG_AI_AGENT_SKILL_SYNC_TABLE_ID
+#else
+#  define AGENT_SKILL_SYNC_TABLE_ID     ""
+#endif
+
+#ifdef CONFIG_AI_AGENT_SKILL_SYNC_DEVICE_TYPE
+#  define AGENT_SKILL_SYNC_DEVICE_TYPE  CONFIG_AI_AGENT_SKILL_SYNC_DEVICE_TYPE
+#else
+#  define AGENT_SKILL_SYNC_DEVICE_TYPE  "all"
+#endif
+
+#ifdef CONFIG_AI_AGENT_SKILL_SYNC_MODE
+#  define AGENT_SKILL_SYNC_MODE         CONFIG_AI_AGENT_SKILL_SYNC_MODE
+#else
+#  define AGENT_SKILL_SYNC_MODE         0   /* 0=增量，1=全量 */
+#endif
+
+#define AGENT_SKILL_SYNC_RESP_SIZE      (32 * 1024)
+
+#endif /* __PACKAGES_AI_AGENT_INCLUDE_AGENT_CONFIG_H */

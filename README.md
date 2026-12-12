@@ -93,6 +93,15 @@ docs/                                  # 移植指南、赛题说明、代码原
 > 注：本仓库为参赛作品源码集，需置于 openvela 完整源码树（含 nuttx 内核与 vendor
 > 芯片支持）对应目录下编译。LLM / 语音服务的 API Key 需自行申请并配置（密钥文件
 > `agent_config.h` 按约定不纳入版本库）。
+>
+> **编译前先由模板生成配置文件**（否则会报 `agent_config.h` 缺失）：
+>
+> ```bash
+> cp packages/ai_agent/include/agent_config.h.example \
+>    packages/ai_agent/include/agent_config.h
+> ```
+>
+> 模板内所有密钥为空，留空时回退到运行时配置 `/data/ai_agent/config/config.json`。
 
 ## 使用示例（语音 / 文字指令）
 
