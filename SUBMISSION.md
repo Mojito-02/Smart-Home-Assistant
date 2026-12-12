@@ -1,6 +1,6 @@
 # OpenVela Gemini-S1 项目源码说明
 
-本仓库保留赛题 README，并以 OpenVela `trunk-5.4` 为基线提交本项目修改过的源码、
+本仓库以 OpenVela `trunk-5.4` 为基线提交本项目修改过的源码、
 板级配置、测试和设计文档。
 
 原始开发目录由 Android `repo` 管理，包含多个独立 Git 仓库、约 15 GB 的 `.repo`

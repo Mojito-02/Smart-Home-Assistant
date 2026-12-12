@@ -1,8 +1,7 @@
 # openvela R528(Gemini-S1)平台移植指南
 
 本文档说明将 openvela 适配到 Allwinner R528 / Gemini-S1 开发板的方法,涵盖 BSP
-结构、内核配置、openvela 独有框架适配、以及新增外设驱动。对应赛题第一阶段
-"平台适配"的移植说明要求。
+结构、内核配置、openvela 独有框架适配、以及新增外设驱动。
 
 ## 1. 平台概况
 
@@ -16,12 +15,12 @@
 | 传感器 | SHTC3(温湿度)、LTR553(光照/接近)、SGP30(空气质量) |
 | 其他外设 | 红外收发(IR-RX/PB7, IR-TX/PB0)、RGB LED、按键(LRADC) |
 
-### 移植路径说明
+### 适配策略说明
 
-本作品选择**路径 B(已有平台深度适配)**。R528 的芯片级 arch 与基础 BSP 由
-openvela vendor 层(`vendor/allwinnertech`)提供,本队在其上完成 openvela 独有
-框架适配,并新增了 NuttX 上游不存在的外设驱动(SGP30 空气质量传感器、红外场景
-收发链路等),满足路径 B "必须完成框架适配且新增上游不存在驱动"的要求。
+本项目采用**已有平台深度适配**策略:R528 的芯片级 arch 与基础 BSP 由
+openvela vendor 层(`vendor/allwinnertech`)提供,项目在其上完成 openvela 独有
+框架适配(AI Agent / LVGL / uORB / 蓝牙),并新增了 NuttX 上游不存在的外设驱动
+(SGP30 空气质量传感器、红外场景收发链路等)。
 
 ## 2. BSP 目录结构
 
