@@ -34,6 +34,23 @@
  *      *_DIR 不带尾斜杠，AGENT_SKILLS_DIR 带尾斜杠（代码用 "%s%s.md" 拼接）。
  *   3. 数值类宏的取值依据源码注释、Kconfig 默认值与 docs/ 中的说明反推，
  *      见各条注释。与原工程可能存在差异，按需调整。
+ *
+ * ⚠️ 哪些是原样恢复、哪些是重建的：
+ *
+ *   可确认（源码/文档中有直接依据）：
+ *     - 全部宏的**名字与类型**（从 54 个 include 点的用法反推，已全量编译验证）
+ *     - 路径类宏的拼接方式与首尾斜杠约定
+ *     - 默认音色 / ASR 集群串（docs/快速上手.md 的实际配置示例）
+ *     - 数据目录、栈大小、Shell 策略等与 Kconfig 联动的项
+ *
+ *   属于重建（自洽但不保证与原始文件一致）：
+ *     - config.json 的键名字符串（"api_key"、"llm_host" 等）。代码内部一致，
+ *       但若你手上有原固件导出的 config.json，键名可能对不上
+ *     - 火山引擎端点路径与资源 ID（/api/v2/asr、/api/v3/tts/unidirectional、
+ *       seed-tts-1.0）。写错不影响编译，但语音会在运行时失败
+ *     - 各类栈大小、优先级、AGENT_WS_PORT 8765、缓冲区上限等数值
+ *
+ *   如果你还留着原工程的 agent_config.h，建议逐项对照替换本模板。
  */
 
 #ifndef __PACKAGES_AI_AGENT_INCLUDE_AGENT_CONFIG_H
@@ -364,14 +381,16 @@
 #define AGENT_VOICE_DEFAULT_SPEAKER     "zh_female_cancan_mars_bigtts"
 #define AGENT_VOICE_DEFAULT_CLUSTER     "volcengine_streaming_common"
 
-/* 豆包（火山）ASR / TTS 端点 */
+/* 豆包（火山）ASR / TTS 端点。
+ * 端口是字符串："443" —— asr_tls_connect() 与 vela_https_request() 的
+ * port 形参都是 const char*，传整数会导致指针转换错误。 */
 #define AGENT_DOUBAO_ASR_HOST           "openspeech.bytedance.com"
-#define AGENT_DOUBAO_ASR_PORT           443
+#define AGENT_DOUBAO_ASR_PORT           "443"
 #define AGENT_DOUBAO_ASR_WS_PATH        "/api/v2/asr"
 #define AGENT_DOUBAO_ASR_CLUSTER        "volcengine_streaming_common"
 
 #define AGENT_DOUBAO_TTS_HOST           "openspeech.bytedance.com"
-#define AGENT_DOUBAO_TTS_PORT           443
+#define AGENT_DOUBAO_TTS_PORT           "443"
 #define AGENT_DOUBAO_TTS_V3_PATH        "/api/v3/tts/unidirectional"
 #define AGENT_DOUBAO_TTS_RESOURCE       "seed-tts-1.0"
 
